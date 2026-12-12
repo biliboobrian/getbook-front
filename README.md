@@ -35,3 +35,19 @@ docker run -p 8080:80 getbook-front
 - Service worker Workbox : précache de l'app, `NetworkFirst` sur `/api/*`.
 - Bouton « Installer » affiché quand le navigateur propose l'installation.
 - L'installation nécessite **HTTPS** (ou `localhost`).
+
+## CI : images Docker Hub
+
+Le workflow [.github/workflows/docker.yml](.github/workflows/docker.yml) construit l'image (amd64 + arm64) et la pousse sur Docker Hub sous `<DOCKERHUB_USERNAME>/getbook-front`.
+
+- push sur `main` → tags `latest` et `sha-xxxxxxx`
+- tag `v1.2.3` → tags `1.2.3` et `1.2`
+- pull request → build seul, sans push
+
+À configurer dans *Settings → Secrets and variables → Actions* :
+
+| Type     | Nom                  | Valeur                                                  |
+|----------|----------------------|---------------------------------------------------------|
+| Variable | `DOCKERHUB_USERNAME` | ton nom d'utilisateur Docker Hub                        |
+| Secret   | `DOCKERHUB_TOKEN`    | access token Docker Hub (Read & Write)                  |
+| Variable | `VITE_API_URL`       | (optionnel) URL publique de l'API, ex. `https://api.example.com` |
