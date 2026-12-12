@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="GetBook — recherche via SearXNG" />
+    <title>GetBook</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>GetBook</h1>
+      <button id="install-btn" class="install" hidden>Installer</button>
+    </header>
+    <main>
+      <form id="search-form" class="search" role="search">
+        <input id="q" name="q" type="search" placeholder="Rechercher…" autocomplete="off" required />
+        <select id="category" name="category" aria-label="Catégorie">
+          <option value="general">Général</option>
+          <option value="images">Images</option>
+          <option value="news">Actualités</option>
+          <option value="science">Science</option>
+          <option value="it">Informatique</option>
+        </select>
+        <button type="submit">Chercher</button>
+      </form>
+      <p id="status" class="status" role="status"></p>
+      <ul id="results" class="results"></ul>
+    </main>
+    <p id="offline" class="offline" hidden>Hors ligne</p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
