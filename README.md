@@ -1,53 +1,42 @@
 # getbook-front
 
-Application web **PWA installable** (Vite + TypeScript, `vite-plugin-pwa`) qui interroge l'API [getbook-back](../getbook-back).
+Application web **PWA installable** (Vite + TypeScript, `vite-plugin-pwa`) publiée sur **GitHub Pages**, qui interroge l'API [getbook-back](https://github.com/biliboobrian/getbook-back).
 
-## Démarrage
+URL : https://biliboobrian.github.io/getbook-front/
+
+## Développement
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173 — /api proxifié vers http://localhost:8000
 ```
 
-## Build et prévisualisation
+Lancer le back en local (`docker compose up -d` dans getbook-back) pour avoir des résultats.
+
+## Build
 
 ```bash
-npm run build      # génère dist/ + icônes PWA (depuis public/logo.svg) + service worker
+npm run build      # dist/ + icônes PWA (depuis public/logo.svg) + service worker
 npm run preview    # http://localhost:4173
 ```
 
-## Configuration
+| Variable       | Défaut | Rôle                                                                 |
+|----------------|--------|----------------------------------------------------------------------|
+| `VITE_API_URL` | vide   | URL publique de l'API. Vide = même origine (`/api`, proxy Vite en dev) |
+| `BASE_PATH`    | `/`    | Sous-chemin de déploiement (fixé automatiquement par le workflow Pages) |
 
-| Variable       | Défaut | Rôle                                                              |
-|----------------|--------|-------------------------------------------------------------------|
-| `VITE_API_URL` | vide   | URL de l'API. Vide = même origine (`/api`), derrière un reverse proxy |
+## Déploiement GitHub Pages
 
-## Docker (nginx)
+Le workflow [.github/workflows/pages.yml](.github/workflows/pages.yml) construit et publie le site à chaque push sur `main`.
 
-```bash
-docker build -t getbook-front --build-arg VITE_API_URL=https://api.example.com .
-docker run -p 8080:80 getbook-front
-```
+Configuration du dépôt GitHub :
+1. *Settings → Pages → Build and deployment → Source* : **GitHub Actions**.
+2. *Settings → Secrets and variables → Actions → Variables* : `VITE_API_URL` = URL publique **HTTPS** de l'API (ex. `https://api.mondomaine.fr`), puis relancer le workflow.
+
+Le back doit autoriser l'origine `https://biliboobrian.github.io` (variable `ALLOWED_ORIGINS`).
 
 ## PWA
 
 - Manifest et icônes générés au build depuis `public/logo.svg` (`pwa-assets.config.ts`).
-- Service worker Workbox : précache de l'app, `NetworkFirst` sur `/api/*`.
-- Bouton « Installer » affiché quand le navigateur propose l'installation.
-- L'installation nécessite **HTTPS** (ou `localhost`).
-
-## CI : images Docker Hub
-
-Le workflow [.github/workflows/docker.yml](.github/workflows/docker.yml) construit l'image (amd64 + arm64) et la pousse sur Docker Hub sous `<DOCKERHUB_USERNAME>/getbook-front`.
-
-- push sur `main` → tags `latest` et `sha-xxxxxxx`
-- tag `v1.2.3` → tags `1.2.3` et `1.2`
-- pull request → build seul, sans push
-
-À configurer dans *Settings → Secrets and variables → Actions* :
-
-| Type     | Nom                  | Valeur                                                  |
-|----------|----------------------|---------------------------------------------------------|
-| Variable | `DOCKERHUB_USERNAME` | ton nom d'utilisateur Docker Hub                        |
-| Secret   | `DOCKERHUB_TOKEN`    | access token Docker Hub (Read & Write)                  |
-| Variable | `VITE_API_URL`       | (optionnel) URL publique de l'API, ex. `https://api.example.com` |
+- Service worker Workbox : précache de l'app, `NetworkFirst` sur les appels `/api/*`.
+- Bouton « Installer » affiché quand le navigateur propose l'installation (HTTPS requis).

@@ -2,6 +2,8 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  // Sous-chemin de déploiement (ex. /getbook-front/ sur GitHub Pages)
+  base: process.env.BASE_PATH || '/',
   server: {
     // En dev, /api est proxifié vers le backend local
     proxy: { '/api': 'http://localhost:8000' },
@@ -18,15 +20,12 @@ export default defineConfig({
         theme_color: '#1f4e79',
         background_color: '#ffffff',
         display: 'standalone',
-        start_url: '/',
-        scope: '/',
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
-        navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.startsWith('/api/'),
+            urlPattern: ({ url }) => url.pathname.startsWith('/api/') && url.pathname !== '/api/health',
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api',
